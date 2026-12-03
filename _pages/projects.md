@@ -13,6 +13,8 @@ horizontal: false
 
 {% assign recent_projects = site.projects | where: "recent", true | sort: "recent_order" %}
 <div class="projects projects-index">
+  {% include institution_marquee.html items=site.data.project_entities label="Entities I worked with" aria_label="Entities I worked with" %}
+
   <nav class="project-navigation" aria-label="Project groups">
     {% for category in page.display_categories %}
       {% if category == "Recent" %}
@@ -48,6 +50,4 @@ horizontal: false
     </section>
     {% endif %}
   {% endfor %}
-
-  {% include institution_marquee.html items=site.data.project_entities label="Entities I worked with" aria_label="Entities I worked with" %}
 </div>

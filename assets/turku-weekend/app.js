@@ -1,1 +1,545 @@
-(()=>{"use strict";function e(e,t=!1){F("save-status").textContent=e,F("save-status").classList.toggle("error",t)}function t(){try{localStorage.setItem(R,JSON.stringify({base:ce,plan:Q,revision:ye,dirty:fe}))}catch{}}function n(n=!1){return n||(ae=null,F("undo-button").hidden||(F("undo-button").hidden=!0,F("toast").hidden=!0)),fe=!0,t(),e(me?"Saving changes\u2026":"Shared saving pending",!me),clearTimeout(ue),ue=setTimeout(s,450),!0}async function a(e,t,n=!1){if(!me)throw new Error("Shared saving is not configured.");const a=new AbortController,i=setTimeout(()=>a.abort(),12e3);try{const i=await fetch(me,{method:e,mode:"cors",credentials:"omit",cache:"no-store",signal:a.signal,keepalive:n,headers:t?{"Content-Type":"application/json"}:{},body:t?JSON.stringify(t):void 0}),o=await i.json().catch(()=>({}));if(!i.ok){const e=new Error(o.error||"Shared saving is temporarily unavailable.");throw e.status=i.status,e}if("string"!=typeof o.revision)throw new Error("Invalid shared-plan response.");return{plan:$e(o.plan),revision:o.revision}}finally{clearTimeout(i)}}function i(){return!document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,textarea,select")}function o(){if(!i())return be=!0,void g();be=!1;const e=document.activeElement,t=e?.dataset?.action,n=e?.dataset?.type,a=e?.dataset?.id;T(!1),t&&n&&E(n,a,t)}function r(e,t){const n=t.filter(t=>!("upsert"===t.action&&!t.create)||e[t.collection]?.some(e=>e.id===t.id));return n.length!==t.length&&c("An item was removed on another device. Its removal has been kept."),ke(e,n)}async function l(){if(me&&!ge&&!he&&!document.hidden){ge=!0;try{const n=await a("GET"),i=we(ce,Q);ce=V(n.plan),Q=r(n.plan,i),ye=n.revision,ve=!0,fe=we(ce,Q).length>0,t(),fe?(e("Saving changes\u2026"),clearTimeout(ue),ue=setTimeout(s,0)):e("Saved for everyone"),o()}catch{e(fe?"Offline \xb7 changes waiting to save":"Shared plan unavailable \xb7 retrying",!0)}finally{ge=!1}}}async function s(n={}){if(clearTimeout(ue),!fe||he||!me)return;if(ge)return void(ue=setTimeout(s,100));if(!ve)return void await l();he=!0;const i=V(Q),d=we(ce,i);if(!d.length)return he=!1,fe=!1,t(),void e("Saved for everyone");e("Saving changes\u2026");try{const l=await a("PATCH",{baseRevision:ye,changes:d},!0===n.keepalive),c=we(i,Q);ce=V(l.plan),Q=r(l.plan,c),ye=l.revision,fe=we(ce,Q).length>0,t(),fe?(e("Saving changes\u2026"),ue=setTimeout(s,0)):e("Saved for everyone"),o()}catch(n){t(),e("Not saved yet \xb7 retrying",!0),409===n.status?(ve=!1,ue=setTimeout(l,300)):ue=setTimeout(s,1e4)}finally{he=!1}}async function d(){ce=V(K),Q=V(K);let n=!1;try{const e=JSON.parse(localStorage.getItem(R)||"null");e&&(ce=$e(e.base),Q=$e(e.plan),ye="string"==typeof e.revision?e.revision:"",fe=we(ce,Q).length>0,n=!0)}catch{}if(!me){if(!n)try{const e=localStorage.getItem(U),t=localStorage.getItem(J);e?Q=$e(JSON.parse(e)):t&&(Q=O(JSON.parse(t)))}catch{}return fe=we(ce,Q).length>0,t(),e("Shared saving pending",!0),F("load-error").textContent="The shared save service is being connected. For now, changes are kept on this device and will be synced once the service is available.",F("load-error").hidden=!1,void(document.querySelector(".save-info-card > p").textContent="Edits are kept on this device while the shared save service is being connected.")}try{const i=await a("GET");if(!n&&JSON.stringify(i.plan)===JSON.stringify(K))try{const e=localStorage.getItem(U),t=localStorage.getItem(J);e?Q=$e(JSON.parse(e)):t&&(Q=O(JSON.parse(t)))}catch{}const o=we(ce,Q);ce=V(i.plan),Q=r(i.plan,o),ye=i.revision,ve=!0,fe=we(ce,Q).length>0,t(),e(fe?"Saving existing changes\u2026":"Saved for everyone"),fe&&(ue=setTimeout(s,0))}catch{e("Shared plan unavailable \xb7 retrying",!0)}}function c(e,t=!1){clearTimeout(ie),F("toast-message").textContent=e,F("undo-button").hidden=!t,F("toast").hidden=!1,t||(ie=setTimeout(()=>{F("toast").hidden=!0},6500))}function u(e,t,n=!1){const a=t.title||t.name;return`<div class="item-actions">${n?`<button class="icon-button" data-action="move-up" data-type="${e}" data-id="${z(t.id)}" aria-label="Move ${z(a)} earlier" title="Move earlier">${B("up")}</button><button class="icon-button" data-action="move-down" data-type="${e}" data-id="${z(t.id)}" aria-label="Move ${z(a)} later" title="Move later">${B("down")}</button>`:""}<button class="icon-button" data-action="edit" data-type="${e}" data-id="${z(t.id)}" aria-label="Edit ${z(a)}" title="Edit">${B("edit")}</button><button class="icon-button danger" data-action="remove" data-type="${e}" data-id="${z(t.id)}" aria-label="Remove ${z(a)}" title="Remove">${B("trash")}</button></div>`}function p(e=!1){const t=e?[...Q.itinerary.filter(e=>"sat"===e.day),...Q.itinerary.filter(e=>"sun"===e.day)]:Q.itinerary.filter(e=>e.day===oe),n=t.filter(t=>e||!le||!t.done);let a;F("itinerary-list").innerHTML=n.map(t=>{const n=e&&a!==t.day?`<h3 class="print-day">${"sat"===t.day?"Saturday \xb7 5 December":"Sunday \xb7 6 December"}</h3>`:"";return a=t.day,`${n}<article class="stop ${t.done?"done":""} ${t.tag?"priority":""}"><label class="stop-check"><input type="checkbox" data-check="itinerary" data-id="${z(t.id)}" aria-label="Complete ${z(t.title)}" ${t.done?"checked":""}></label><div><div class="stop-top"><time class="stop-time">${z(t.time)}</time>${t.tag?`<span class="stop-tag">${z(t.tag)}</span>`:""}</div><h4 class="stop-title">${z(t.title)}</h4><p>${z(t.description)}</p><div class="row-bottom"><div class="inline-links">${Y("Directions",t.query?G(t.query):"")}${t.placeId?`<button class="text-button" data-action="locate" data-id="${z(t.placeId)}">See on map</button>`:""}${Y("Details",t.url)}</div>${u("itinerary",t,!0)}</div></div></article>`}).join("")||`<p class="empty">${t.length?"All done for this day. Time for a little celebration! \ud83c\udf89":"A lovely blank day. Add your first little adventure."}</p>`,F("day-title").textContent="sat"===oe?"Saturday \xb7 castles + Christmas lights":"Sunday \xb7 ships + tiny adventures",F("day-count").textContent=`${t.filter(e=>e.done).length}/${t.length} enjoyed`,document.querySelectorAll("[data-day]").forEach(e=>e.setAttribute("aria-pressed",String(e.dataset.day===oe))),F("hide-done").textContent=le?"Show completed":"Hide completed",F("hide-done").setAttribute("aria-pressed",String(le))}function m(){for(const e of["prep","gear"]){const t=Q.packing.filter(t=>t.group===e);F(e+"-list").innerHTML=t.map(e=>`<div class="check-row ${e.done?"done":""}"><label><input type="checkbox" data-check="packing" data-id="${z(e.id)}" ${e.done?"checked":""}><span>${z(e.title)}</span></label>${u("packing",e)}</div>`).join("")||'<p class="empty">All clear here. Add an item whenever you need one.</p>'}}function y(){F("restaurant-list").innerHTML=Q.restaurants.map(e=>`<article class="food-row ${e.confirmed?"confirmed":""}"><h4 class="food-name">${z(e.name)}</h4><p>${z(e.description)}</p><div class="row-bottom"><div class="inline-links">${Y("Find + check hours",Z(e.query||e.name))}${Y("Details",e.url)}</div>${u("restaurants",e)}</div><label class="halal-check"><input type="checkbox" data-check="restaurants" data-id="${z(e.id)}" ${e.confirmed?"checked":""}><span>I\u2019ve confirmed a halal meal + opening hours</span></label></article>`).join("")||'<p class="empty">Found somewhere delicious? Add it to the list.</p>'}function f(){F("stay-name").textContent=Q.stay.name,F("stay-description").textContent=Q.stay.description,F("stay-links").innerHTML=Y("Location",Q.stay.query?Z(Q.stay.query):"")+Y("Booking details",Q.stay.url)}function h(){F("budget-list").innerHTML=Q.budget.map(e=>`<div class="budget-row"><label><input type="checkbox" data-check="budget" data-id="${z(e.id)}" ${e.included?"checked":""}><span>${z(e.name)}</span></label><div class="amount-input"><span aria-hidden="true">\u20ac</span><input type="number" min="0" max="1000000" step="0.01" inputmode="decimal" data-amount="${z(e.id)}" value="${e.amount}" aria-label="Amount in euros for ${z(e.name)}"></div>${u("budget",e)}</div>`).join("")||'<p class="empty">No expenses yet. Add one to start your budget.</p>'}function g(){const e=Q.itinerary.filter(e=>e.done).length,t=Q.packing.filter(e=>e.done).length;F("trip-count").textContent=`${e} of ${Q.itinerary.length} enjoyed`,F("pack-count").textContent=`${t} of ${Q.packing.length} checked`,F("trip-progress").value=Q.itinerary.length?e/Q.itinerary.length*100:0,F("pack-progress").value=Q.packing.length?t/Q.packing.length*100:0;const n=Q.budget.filter(e=>e.included),a=n.reduce((e,t)=>e+t.amount,0),i=W(a);F("budget-total").textContent=F("budget-stat").textContent=i,F("budget-total").style.setProperty("--amount-length",String(i.length)),F("expense-chart").innerHTML=n.map((e,t)=>`<i style="background:${_[t%_.length]};width:${a?e.amount/a*100:0}%"></i>`).join(""),F("expense-key").innerHTML=n.map((e,t)=>`<span><i style="background:${_[t%_.length]}"></i>${z(e.name)} \xb7 ${W(e.amount)}</span>`).join("")}function v(){try{if(!window.L)throw new Error("Leaflet unavailable");F("map").innerHTML="",X=L.map("map",{scrollWheelZoom:!1}).setView([60.447,22.26],13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,referrerPolicy:"strict-origin",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(X).on("tileerror",()=>{F("map-error").hidden=!1}),ee=L.layerGroup().addTo(X),b()}catch{X=null,F("map").innerHTML='<p class="empty">The interactive map isn\u2019t available. Use a place\u2019s Directions link to open Google Maps.</p>'}}function b(){if(X&&de){for(const e of["dragging","touchZoom","doubleClickZoom","boxZoom","tapHold"])X[e]&&X[e][pe?"enable":"disable"]();F("map").classList.toggle("touch-scroll",!pe),F("map-interaction").hidden=!1,F("map-interaction").setAttribute("aria-pressed",String(pe)),F("map-interaction").textContent=pe?"Done moving map":"Move + zoom map",F("map-gesture-hint").hidden=!1,F("map-gesture-hint").textContent=pe?"Map gestures are on. Tap \u201cDone moving map\u201d to scroll freely again.":"Scroll past the map freely. Tap \u201cMove + zoom map\u201d to pan or pinch."}}function $(){const e=window.visualViewport;document.documentElement.style.setProperty("--visible-height",`${e?e.height:window.innerHeight}px`),document.documentElement.style.setProperty("--visible-top",`${e?e.offsetTop:0}px`)}function w(){null===se&&(se=window.scrollY,document.body.style.setProperty("--locked-scroll-top",`-${se}px`),document.body.classList.add("modal-open"),$())}function k(){if(document.querySelector("dialog[open]")||null===se)return;const e=se;se=null,document.body.classList.remove("modal-open"),document.body.style.removeProperty("--locked-scroll-top"),window.scrollTo({top:e,left:0,behavior:"instant"})}function x(e=!0){const t=Q.places.filter(e=>"all"===re||e.group===re);if(document.querySelectorAll("[data-filter]").forEach(e=>e.setAttribute("aria-pressed",String(e.dataset.filter===re))),F("map-list").innerHTML=t.map(e=>`<div class="map-row"><div class="map-row-main"><span class="pin-label ${e.group}">${z(e.label)}</span><button class="text-button" data-action="locate" data-id="${z(e.id)}">${z(e.name)}</button></div><div class="row-bottom"><div class="inline-links">${Y("Directions",G(e.query||e.name+", Turku"))}</div>${u("places",e)}</div></div>`).join("")||'<p class="empty">No places in this view. Add a favourite spot.</p>',!X)return;ee.clearLayers();const n=t.filter(e=>null!==e.lat&&null!==e.lng);for(const e of n){const t=L.marker([e.lat,e.lng],{title:e.name,icon:L.divIcon({html:`<span class="mapmarker ${e.group}">${z(e.label)}</span>`,iconSize:de?[44,44]:[31,31],iconAnchor:de?[22,22]:[15,15]})});t.placeId=e.id,t.bindPopup(`<b>${z(e.name)}</b><br>${Y("Directions",G(e.query||`${e.lat},${e.lng}`))}`),ee.addLayer(t)}e&&n.length&&X.fitBounds(n.map(e=>[e.lat,e.lng]),{padding:[35,35],maxZoom:15,animate:!1})}function S(e){const t=Q.places.find(t=>t.id===e);t&&(X&&null!==t.lat&&null!==t.lng?("all"!==re&&t.group!==re&&(re="all",x(!1)),F("map-section").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}),X.setView([t.lat,t.lng],16,{animate:!1}),ee.eachLayer(t=>{t.placeId===e&&t.openPopup()})):window.open(Z(t.query||t.name+", Turku"),"_blank","noopener"))}function T(e=!0){const t=Q.trip.title.split(",");F("hero-title").innerHTML=2===t.length?`${z(t[0])},<br> <em>${z(t[1].trim())}</em><span class="title-spark" aria-hidden="true">\u2733</span>`:z(Q.trip.title),F("trip-subtitle").textContent=Q.trip.subtitle,F("trip-description").textContent=Q.trip.description,F("departure").textContent="From "+Q.trip.departure,F("travelers").textContent=Q.trip.travelers,F("notes-input").value=Q.notes,p(),m(),y(),f(),h(),x(e),g()}function E(e,t,n="edit"){const a=document.querySelector(`[data-action="${n}"][data-type="${e}"][data-id="${CSS.escape(t||"")}"]`)||document.querySelector(`[data-action="add"][data-type="${e}"]`);a&&a.focus({preventScroll:!0})}function q(e,t,n="",a={}){const{type:i="text",full:o=!1,required:r=!1,max:l=200,note:s="",min:d,step:c}=a,u=`name="${e}" id="field-${e}" ${r?"required":""} ${s?`aria-describedby="hint-${e}"`:""}`;let p;return p="textarea"===i?`<textarea ${u} maxlength="${l}">${z(n)}</textarea>`:"checkbox"===i?`<input ${u} type="checkbox" ${n?"checked":""}>`:`<input ${u} type="${i}" value="${z(n)}" ${"number"!==i&&"time"!==i?`maxlength="${l}"`:""} ${void 0!==d?`min="${d}"`:""} ${c?`step="${c}"`:""} ${"number"===i&&"amount"===e?'max="1000000"':""}>`,"checkbox"===i?`<label class="field ${o?"full":""} checkbox-field" for="field-${e}">${p}<span>${t}</span></label>`:`<div class="field ${o?"full":""}"><label for="field-${e}">${t}</label>${p}${s?`<small id="hint-${e}">${s}</small>`:""}</div>`}function C(e,t,n,a){return`<label class="field" for="field-${e}"><span>${t}</span><select name="${e}" id="field-${e}">${a.map(([e,t])=>`<option value="${z(e)}" ${e===n?"selected":""}>${z(t)}</option>`).join("")}</select></label>`}function A(e,t,n,a){if(!Object.hasOwn(xe,e))return;const i="stay"===e?Q.stay:t?Q[e].find(e=>e.id===t):{};if(!i)return;te={type:e,id:t},ne=a||document.activeElement;const o=!t&&"stay"!==e;F("editor-title").textContent=`${o?"Add":"Edit"} ${xe[e]}`;let r="";const l=(e,t,n={})=>q(e,t,i[e]??"",n);"itinerary"===e&&(r=C("day","Day",i.day||oe,[["sat","Saturday \xb7 5 December"],["sun","Sunday \xb7 6 December"]])+q("time","Time",i.time||"12:00",{type:"time",required:!0})+l("title","Activity",{required:!0,full:!0})+l("description","The little details",{type:"textarea",full:!0,max:3e3})+l("query","Place / address",{full:!0,max:500,note:"Used for Google Maps directions."})+C("placeId","Link to a map pin",i.placeId||"",[["","No map pin"],...Q.places.map(e=>[e.id,e.name])])+l("tag","Short tag",{max:40,note:"For example: Priority or Optional."})+l("url","Website / information link",{type:"url",full:!0,max:2e3})+l("done","Already enjoyed",{type:"checkbox",full:!0})),"packing"===e&&(r=l("title","What do we need?",{required:!0,full:!0,max:300})+C("group","List",i.group||n||"gear",[["prep","Before we go"],["gear","In the bag"]])+l("done","Already checked",{type:"checkbox"})),"restaurants"===e&&(r=l("name","Restaurant / food idea",{required:!0,full:!0})+l("description","Notes + what to check",{type:"textarea",full:!0,max:3e3})+l("query","Place / address",{full:!0,max:500})+l("url","Website / menu link",{type:"url",full:!0,max:2e3})+l("confirmed","I\u2019ve confirmed halal ingredients + opening hours",{type:"checkbox",full:!0})),"budget"===e&&(r=l("name","Expense name",{required:!0,full:!0})+q("amount","Amount in euros",i.amount??0,{type:"number",required:!0,min:0,step:"0.01"})+q("included","Include in total",i.included??!0,{type:"checkbox"})),"places"===e&&(r=l("name","Place name",{required:!0,full:!0})+q("label","Short pin label",i.label||String(Q.places.length+1),{required:!0,max:6})+C("group","Show with",i.group||"other",[["sat","Saturday"],["sun","Sunday"],["other","Food + stay"]])+l("query","Place / address",{full:!0,max:500,note:"Directions work even without coordinates."})+q("lat","Latitude",i.lat??"",{type:"number",step:"any",note:"Optional \xb7 between \u221290 and 90."})+q("lng","Longitude",i.lng??"",{type:"number",step:"any",note:"Optional \xb7 between \u2212180 and 180."})),"stay"===e&&(r=l("name","Accommodation name",{required:!0,full:!0})+l("description","Booking, access + sleeping details",{type:"textarea",full:!0,max:3e3})+l("query","Place / address",{full:!0,max:500})+l("url","Booking link",{type:"url",full:!0,max:2e3})),F("editor-fields").innerHTML=r,F("editor-error").textContent="",w(),F("editor").showModal(),F("editor-fields").scrollTop=0;const s=de?F("editor").querySelector('[data-action="close-editor"]'):F("editor-fields").querySelector('[name="title"], [name="name"]')||F("editor-fields").querySelector("input, select");s?.focus({preventScroll:!0})}function I(){const{type:e,id:t}=te||{};F("editor").close(),k(),ne?.isConnected?ne.focus({preventScroll:!0}):e&&E(e,t)}function M(e){e.preventDefault();const{type:t,id:a}=te,i=new FormData(e.currentTarget),o=e=>String(i.get(e)||"").trim(),r=e=>i.has(e),l=V(Q);let s="stay"===t?{}:{id:a||"custom-"+crypto.randomUUID()};if("itinerary"===t&&(s={...s,day:o("day"),time:o("time"),title:o("title"),description:o("description"),query:o("query"),placeId:o("placeId"),tag:o("tag"),url:o("url"),done:r("done")}),"packing"===t&&(s={...s,title:o("title"),group:o("group"),done:r("done")}),"restaurants"===t&&(s={...s,name:o("name"),description:o("description"),query:o("query"),url:o("url"),confirmed:r("confirmed")}),"budget"===t&&(s={...s,name:o("name"),amount:Number(o("amount")),included:r("included")}),"places"===t&&(s={...s,name:o("name"),label:o("label"),group:o("group"),query:o("query"),lat:""===o("lat")?null:Number(o("lat")),lng:""===o("lng")?null:Number(o("lng"))}),"stay"===t)l.stay={name:o("name"),description:o("description"),query:o("query"),url:o("url")};else if(a)l[t][l[t].findIndex(e=>e.id===a)]=s;else if("itinerary"===t){let e=-1;l.itinerary.forEach((t,n)=>{t.day===s.day&&(e=n)}),l.itinerary.splice(e<0?l.itinerary.length:e+1,0,s)}else l[t].push(s);try{Q=$e(l)}catch(e){return void(F("editor-error").textContent=e.message)}"itinerary"===t&&(oe=s.day),"places"===t&&(re="all"),n(),T(),I(),E(t,s.id),c(a||"stay"===t?"Little details updated.":"Added to your weekend.")}function N(e,t){if(!Array.isArray(Q[e]))return;const a=Q[e].find(e=>e.id===t);if(!a)return;const i=V(Q);if(Q[e]=Q[e].filter(e=>e.id!==t),"places"===e)for(const e of Q.itinerary)e.placeId===t&&(e.placeId="");ae=we(Q,i),n(!0),T(),E(e),c(`Removed \u201c${a.title||a.name}\u201d.`,!0)}function P(e,t){const a=Q.itinerary.findIndex(t=>t.id===e),i=Q.itinerary[a];if(!i)return;const o=Q.itinerary.map((e,t)=>e.day===i.day?t:-1).filter(e=>e>=0),r=o[o.indexOf(a)+t];void 0!==r?([Q.itinerary[a],Q.itinerary[r]]=[Q.itinerary[r],Q.itinerary[a]],n(),p(),E("itinerary",e,t<0?"move-up":"move-down")):c(t<0?"Already first for this day.":"Already last for this day.")}async function D(e){F("confirm-description").textContent=e,F("confirm-dialog").returnValue="";const t=new Promise(e=>F("confirm-dialog").addEventListener("close",()=>e("confirm"===F("confirm-dialog").returnValue),{once:!0}));return w(),F("confirm-dialog").showModal(),t}function O(e){const t=V(K);if(!e||"object"!=typeof e)return t;for(const n of t.itinerary)n.done=!0===e.done?.[n.id];for(const n of t.packing)n.done=!0===e.pack?.[n.id];t.restaurants.forEach((t,n)=>{t.confirmed=!0===e.halal?.[n]});for(const n of t.budget){const t=e.budget?.[n.id];["castle","museum"].includes(n.id)&&"boolean"==typeof t?n.included=t:"number"==typeof t&&Number.isFinite(t)&&t>=0&&t<=1e6&&(n.amount=t)}return"string"==typeof e.notes&&(t.notes=e.notes.slice(0,3e4)),$e(t)}async function j(){try{const[e,t]=await Promise.all([fetch(H+"plan.json"),fetch(H+"settings.json")]);if(!e.ok||!t.ok)throw new Error("The plan could not be loaded. Please reload the page.");K=$e(await e.json());const a=await t.json();if(a.apiUrl){const e=new URL(a.apiUrl);if("https:"!==e.protocol&&"127.0.0.1"!==e.hostname&&"localhost"!==e.hostname)throw new Error("The shared save service needs a secure URL.");me=e.href}await d(),$(),window.visualViewport?.addEventListener("resize",$),window.visualViewport?.addEventListener("scroll",$),window.addEventListener("resize",$);for(const e of document.querySelectorAll("dialog"))e.addEventListener("close",k);v(),T(),setInterval(l,15e3),window.addEventListener("online",()=>fe?s():l()),document.addEventListener("visibilitychange",()=>{document.hidden&&fe?s({keepalive:!0}):document.hidden||l()}),window.addEventListener("pagehide",()=>{fe&&s({keepalive:!0})}),document.addEventListener("focusout",()=>setTimeout(()=>{be&&o()},0));for(const e of document.querySelectorAll("dialog"))e.addEventListener("close",()=>{be&&o()});F("notes-input").maxLength=3e4,F("notes-input").addEventListener("input",e=>{Q.notes=e.target.value,n()}),F("editor-form").addEventListener("submit",M),F("editor").addEventListener("cancel",e=>{e.preventDefault(),I()}),F("undo-button").addEventListener("click",()=>{ae&&(Q=r(Q,ae),ae=null,n(),T(),c("That change has been undone."))}),document.addEventListener("click",async e=>{const t=e.target.closest("button[data-action],button[data-day],button[data-filter]");if(!t)return;const{action:a,type:i,id:o,group:r}=t.dataset;if(t.dataset.day)return oe=t.dataset.day,void p();if(t.dataset.filter)return re=t.dataset.filter,void x();if("add"!==a&&"edit"!==a||A(i,"edit"===a?o:void 0,r,t),"remove"===a&&N(i,o),"move-up"!==a&&"move-down"!==a||P(o,"move-up"===a?-1:1),"close-editor"===a&&I(),"hide-done"===a&&(le=!le,p()),"locate"===a&&S(o),"toggle-map"===a&&(pe=!pe,b()),"dismiss-toast"===a&&(F("toast").hidden=!0),"reset"===a&&await D("Restore the original weekend plan? This clears your edits, checkmarks, food confirmations, amounts and notes for everyone using this plan.")){const e=V(Q);Q=V(K),ae=we(Q,e),n(!0),T(),c("The original little weekend is back.",!0)}if("print"===a&&window.print(),"copy-host"===a){const e="Hello! We are planning to stay on 5\u20136 December with our toddler. Would early check-in around 14:15 be possible? Could you please confirm a travel cot, parking, the exact address and checkout time? Thank you!";try{await navigator.clipboard.writeText(e),F("host-status").textContent="Copied. Ready to paste into your booking conversation."}catch{F("host-status").textContent=e}}}),document.addEventListener("change",e=>{const{check:t,id:a}=e.target.dataset;if(!t||!Array.isArray(Q[t]))return;const i=Q[t].find(e=>e.id===a);if(!i)return;const o="budget"===t?"included":"restaurants"===t?"confirmed":"done";if(i[o]=e.target.checked,n(),g(),"itinerary"===t&&le?(p(),F("hide-done").focus({preventScroll:!0})):e.target.closest(".stop,.check-row,.food-row")?.classList.toggle("restaurants"===t?"confirmed":"done",i[o]),"itinerary"===t){const e=Q.itinerary.filter(e=>e.day===oe);F("day-count").textContent=`${e.filter(e=>e.done).length}/${e.length} enjoyed`}}),document.addEventListener("input",e=>{const t=e.target.dataset.amount;if(!t||!e.target.validity.valid||""===e.target.value)return;const a=Q.budget.find(e=>e.id===t);a&&(a.amount=Number(e.target.value),n(),g())}),document.addEventListener("blur",e=>{const t=e.target.dataset.amount;!t||e.target.validity.valid&&""!==e.target.value||(e.target.value=Q.budget.find(e=>e.id===t).amount,c("Use an amount from \u20ac0 to \u20ac1,000,000, with up to two decimals."))},!0);const i=[...document.querySelectorAll("main section[id]")];if("IntersectionObserver"in window){const e=new IntersectionObserver(e=>{const t=e.find(e=>e.isIntersecting);t&&document.querySelectorAll(".nav-inner a").forEach(e=>e.classList.toggle("active",e.hash==="#"+t.target.id))},{rootMargin:"-10% 0px -65% 0px"});i.forEach(t=>e.observe(t))}window.addEventListener("beforeprint",()=>p(!0)),window.addEventListener("afterprint",()=>p())}catch(e){F("load-error").textContent=e.message+" Your saved plan has not been changed.",F("load-error").hidden=!1,F("save-status").textContent="Plan unavailable",document.querySelectorAll("[data-action]").forEach(e=>{e.disabled=!0})}}const H="/assets/turku-weekend/",R="turku-family-2026-shared-draft-v1",U="turku-family-2026-v2",J="turku-family-2026-v1",F=e=>document.getElementById(e),V=e=>JSON.parse(JSON.stringify(e)),z=e=>String(e??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e])),B=e=>`<svg class="icon" aria-hidden="true"><use href="#i-${e}"/></svg>`,W=e=>new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(e).replace(".00",""),Z=e=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e),G=e=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(e),Y=(e,t)=>t?`<a href="${z(t)}" target="_blank" rel="noopener">${z(e)} \u2197</a>`:"",_=["#08635c","#ba4938","#79559c","#3679a0","#8c6225","#527337"];let K,Q,X,ee,te,ne,ae,ie,oe="sat",re="all",le=!1,se=null;const de=window.matchMedia("(pointer:coarse)").matches;let ce,ue,pe=!de,me="",ye="",fe=!1,he=!1,ge=!1,ve=!1,be=!1;const{validatePlan:$e,diffPlans:we,applyChanges:ke}=window.TurkuPlanData,xe={itinerary:"activity",packing:"checklist item",restaurants:"food option",budget:"expense",places:"map place",stay:"accommodation"};document.querySelectorAll("img").forEach(e=>e.addEventListener("error",()=>{e.classList.add("photo-unavailable")})),j()})();
+(() => {
+  'use strict';
+  const ASSETS = '/assets/turku-weekend/';
+  const STORAGE_KEY = 'turku-family-2026-shared-draft-v1';
+  const DEVICE_KEY = 'turku-family-2026-v2';
+  const LEGACY_KEY = 'turku-family-2026-v1';
+  const $ = id => document.getElementById(id);
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const euro = value => new Intl.NumberFormat('en-IE', {style:'currency',currency:'EUR',maximumFractionDigits:2}).format(value).replace('.00','');
+  const mapUrl = query => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+  const directions = query => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query);
+  const link = (label, url) => url ? `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(label)} ↗</a>` : '';
+  const colors = ['#08635c','#ba4938','#79559c','#3679a0','#8c6225','#527337'];
+  let defaults, plan, day = 'sat', mapFilter = 'all', hideDone = false;
+  let map, markerLayer, editing, returnFocus, undoChanges, toastTimer, lockedScroll = null;
+  const touchScreen = window.matchMedia('(pointer:coarse)').matches;
+  let mapGestures = !touchScreen;
+  let apiUrl = '', revision = '', sharedBase, dirty = false, saving = false, fetching = false, connected = false, redrawPending = false, saveTimer;
+  const {validatePlan,diffPlans,applyChanges} = window.TurkuPlanData;
+  const labels = {itinerary:'activity',packing:'checklist item',restaurants:'food option',budget:'expense',places:'map place',stay:'accommodation'};
+
+  function setSaveStatus(text, error = false) {
+    $('save-status').textContent = text;
+    $('save-status').classList.toggle('error',error);
+  }
+  function storeDraft() {
+    try { localStorage.setItem(STORAGE_KEY,JSON.stringify({base:sharedBase,plan,revision,dirty})); }
+    catch { /* The shared JSON remains the source of truth when local storage is unavailable. */ }
+  }
+  function save(preserveUndo = false) {
+    if (!preserveUndo) {
+      undoChanges = null;
+      if (!$('undo-button').hidden) { $('undo-button').hidden = true; $('toast').hidden = true; }
+    }
+    dirty = true;
+    storeDraft();
+    setSaveStatus(apiUrl ? 'Saving changes…' : 'Shared saving pending',!apiUrl);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave,450);
+    return true;
+  }
+  async function apiRequest(method, body, keepalive = false) {
+    if (!apiUrl) throw new Error('Shared saving is not configured.');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),12000);
+    try {
+      const response = await fetch(apiUrl,{method,mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal,keepalive,headers:body ? {'Content-Type':'application/json'} : {},body:body ? JSON.stringify(body) : undefined});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) { const error = new Error(result.error || 'Shared saving is temporarily unavailable.'); error.status = response.status; throw error; }
+      if (typeof result.revision !== 'string') throw new Error('Invalid shared-plan response.');
+      return {plan:validatePlan(result.plan),revision:result.revision};
+    } finally { clearTimeout(timeout); }
+  }
+  function canRedraw() {
+    return !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select');
+  }
+  function redrawSharedPlan() {
+    if (!canRedraw()) { redrawPending = true; updateStats(); return; }
+    redrawPending = false;
+    const focused = document.activeElement;
+    const action = focused?.dataset?.action, type = focused?.dataset?.type, id = focused?.dataset?.id;
+    renderAll(false);
+    if (action && type) restoreFocus(type,id,action);
+  }
+  function rebaseChanges(remote, changes) {
+    const kept = changes.filter(change => {
+      if (change.action !== 'upsert' || change.create) return true;
+      return remote[change.collection]?.some(item => item.id === change.id);
+    });
+    if (kept.length !== changes.length) notify('An item was removed on another device. Its removal has been kept.');
+    return applyChanges(remote,kept);
+  }
+  async function refreshSharedPlan() {
+    if (!apiUrl || fetching || saving || document.hidden) return;
+    fetching = true;
+    try {
+      const remote = await apiRequest('GET');
+      const changes = diffPlans(sharedBase,plan);
+      sharedBase = clone(remote.plan);
+      plan = rebaseChanges(remote.plan,changes);
+      revision = remote.revision;
+      connected = true;
+      dirty = diffPlans(sharedBase,plan).length > 0;
+      storeDraft();
+      if (dirty) { setSaveStatus('Saving changes…'); clearTimeout(saveTimer); saveTimer = setTimeout(flushSave,0); }
+      else setSaveStatus('Saved for everyone');
+      redrawSharedPlan();
+    } catch {
+      setSaveStatus(dirty ? 'Offline · changes waiting to save' : 'Shared plan unavailable · retrying',true);
+    } finally { fetching = false; }
+  }
+  async function flushSave(options = {}) {
+    clearTimeout(saveTimer);
+    if (!dirty || saving || !apiUrl) return;
+    if (fetching) { saveTimer = setTimeout(flushSave,100); return; }
+    if (!connected) { await refreshSharedPlan(); return; }
+    saving = true;
+    const sentPlan = clone(plan);
+    const changes = diffPlans(sharedBase,sentPlan);
+    if (!changes.length) { saving = false; dirty = false; storeDraft(); setSaveStatus('Saved for everyone'); return; }
+    setSaveStatus('Saving changes…');
+    try {
+      const response = await apiRequest('PATCH',{baseRevision:revision,changes},options.keepalive === true);
+      const laterChanges = diffPlans(sentPlan,plan);
+      sharedBase = clone(response.plan);
+      plan = rebaseChanges(response.plan,laterChanges);
+      revision = response.revision;
+      dirty = diffPlans(sharedBase,plan).length > 0;
+      storeDraft();
+      if (dirty) { setSaveStatus('Saving changes…'); saveTimer = setTimeout(flushSave,0); }
+      else setSaveStatus('Saved for everyone');
+      redrawSharedPlan();
+    } catch (error) {
+      storeDraft();
+      setSaveStatus('Not saved yet · retrying',true);
+      if (error.status === 409) {
+        connected = false;
+        saveTimer = setTimeout(refreshSharedPlan,300);
+      } else saveTimer = setTimeout(flushSave,10000);
+    } finally { saving = false; }
+  }
+  async function loadSharedPlan() {
+    sharedBase = clone(defaults);
+    plan = clone(defaults);
+    let hasDraft = false;
+    try {
+      const draft = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (draft) {
+        sharedBase = validatePlan(draft.base);
+        plan = validatePlan(draft.plan);
+        revision = typeof draft.revision === 'string' ? draft.revision : '';
+        dirty = diffPlans(sharedBase,plan).length > 0;
+        hasDraft = true;
+      }
+    } catch { /* Invalid device drafts never replace the shared JSON. */ }
+    if (!apiUrl) {
+      if (!hasDraft) {
+        try {
+          const previous = localStorage.getItem(DEVICE_KEY), legacy = localStorage.getItem(LEGACY_KEY);
+          if (previous) plan = validatePlan(JSON.parse(previous));
+          else if (legacy) plan = migrateLegacy(JSON.parse(legacy));
+        } catch { /* The original is available if device data is unreadable. */ }
+      }
+      dirty = diffPlans(sharedBase,plan).length > 0;
+      storeDraft();
+      setSaveStatus('Shared saving pending',true);
+      $('load-error').textContent = 'The shared save service is being connected. For now, changes are kept on this device and will be synced once the service is available.';
+      $('load-error').hidden = false;
+      document.querySelector('.save-info-card > p').textContent = 'Edits are kept on this device while the shared save service is being connected.';
+      return;
+    }
+    try {
+      const remote = await apiRequest('GET');
+      // Bring existing device-only progress along only while the shared file is
+      // still the original plan; an old browser must not overwrite newer edits.
+      if (!hasDraft && JSON.stringify(remote.plan) === JSON.stringify(defaults)) {
+        try {
+          const previous = localStorage.getItem(DEVICE_KEY), legacy = localStorage.getItem(LEGACY_KEY);
+          if (previous) plan = validatePlan(JSON.parse(previous));
+          else if (legacy) plan = migrateLegacy(JSON.parse(legacy));
+        } catch { /* Keep the shared original if old browser data is unreadable. */ }
+      }
+      const changes = diffPlans(sharedBase,plan);
+      sharedBase = clone(remote.plan);
+      plan = rebaseChanges(remote.plan,changes);
+      revision = remote.revision;
+      connected = true;
+      dirty = diffPlans(sharedBase,plan).length > 0;
+      storeDraft();
+      setSaveStatus(dirty ? 'Saving existing changes…' : 'Saved for everyone');
+      if (dirty) saveTimer = setTimeout(flushSave,0);
+    } catch {
+      setSaveStatus('Shared plan unavailable · retrying',true);
+    }
+  }
+  function notify(message, undo = false) {
+    clearTimeout(toastTimer);
+    $('toast-message').textContent = message;
+    $('undo-button').hidden = !undo;
+    $('toast').hidden = false;
+    if (!undo) toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6500);
+  }
+  function actions(type, item, reorder = false) {
+    const name = item.title || item.name;
+    return `<div class="item-actions">${reorder ? `<button class="icon-button" data-action="move-up" data-type="${type}" data-id="${escape(item.id)}" aria-label="Move ${escape(name)} earlier" title="Move earlier">${icon('up')}</button><button class="icon-button" data-action="move-down" data-type="${type}" data-id="${escape(item.id)}" aria-label="Move ${escape(name)} later" title="Move later">${icon('down')}</button>` : ''}<button class="icon-button" data-action="edit" data-type="${type}" data-id="${escape(item.id)}" aria-label="Edit ${escape(name)}" title="Edit">${icon('edit')}</button><button class="icon-button danger" data-action="remove" data-type="${type}" data-id="${escape(item.id)}" aria-label="Remove ${escape(name)}" title="Remove">${icon('trash')}</button></div>`;
+  }
+  function renderItinerary(printing = false) {
+    const items = printing ? [...plan.itinerary.filter(item => item.day === 'sat'),...plan.itinerary.filter(item => item.day === 'sun')] : plan.itinerary.filter(item => item.day === day);
+    const visible = items.filter(item => printing || !hideDone || !item.done);
+    let lastDay;
+    $('itinerary-list').innerHTML = visible.map(item => {
+      const heading = printing && lastDay !== item.day ? `<h3 class="print-day">${item.day === 'sat' ? 'Saturday · 5 December' : 'Sunday · 6 December'}</h3>` : '';
+      lastDay = item.day;
+      return `${heading}<article class="stop ${item.done ? 'done' : ''} ${item.tag ? 'priority' : ''}"><label class="stop-check"><input type="checkbox" data-check="itinerary" data-id="${escape(item.id)}" aria-label="Complete ${escape(item.title)}" ${item.done ? 'checked' : ''}></label><div><div class="stop-top"><time class="stop-time">${escape(item.time)}</time>${item.tag ? `<span class="stop-tag">${escape(item.tag)}</span>` : ''}</div><h4 class="stop-title">${escape(item.title)}</h4><p>${escape(item.description)}</p><div class="row-bottom"><div class="inline-links">${link('Directions',item.query ? directions(item.query) : '')}${item.placeId ? `<button class="text-button" data-action="locate" data-id="${escape(item.placeId)}">See on map</button>` : ''}${link('Details',item.url)}</div>${actions('itinerary',item,true)}</div></div></article>`;
+    }).join('') || `<p class="empty">${items.length ? 'All done for this day. Time for a little celebration! 🎉' : 'A lovely blank day. Add your first little adventure.'}</p>`;
+    $('day-title').textContent = day === 'sat' ? 'Saturday · castles + Christmas lights' : 'Sunday · ships + tiny adventures';
+    $('day-count').textContent = `${items.filter(item => item.done).length}/${items.length} enjoyed`;
+    document.querySelectorAll('[data-day]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.day === day)));
+    $('hide-done').textContent = hideDone ? 'Show completed' : 'Hide completed';
+    $('hide-done').setAttribute('aria-pressed',String(hideDone));
+  }
+  function renderPacking() {
+    for (const group of ['prep','gear']) {
+      const items = plan.packing.filter(item => item.group === group);
+      $(group + '-list').innerHTML = items.map(item => `<div class="check-row ${item.done ? 'done' : ''}"><label><input type="checkbox" data-check="packing" data-id="${escape(item.id)}" ${item.done ? 'checked' : ''}><span>${escape(item.title)}</span></label>${actions('packing',item)}</div>`).join('') || '<p class="empty">All clear here. Add an item whenever you need one.</p>';
+    }
+  }
+  function renderFood() {
+    $('restaurant-list').innerHTML = plan.restaurants.map(item => `<article class="food-row ${item.confirmed ? 'confirmed' : ''}"><h4 class="food-name">${escape(item.name)}</h4><p>${escape(item.description)}</p><div class="row-bottom"><div class="inline-links">${link('Find + check hours',mapUrl(item.query || item.name))}${link('Details',item.url)}</div>${actions('restaurants',item)}</div><label class="halal-check"><input type="checkbox" data-check="restaurants" data-id="${escape(item.id)}" ${item.confirmed ? 'checked' : ''}><span>I’ve confirmed a halal meal + opening hours</span></label></article>`).join('') || '<p class="empty">Found somewhere delicious? Add it to the list.</p>';
+  }
+  function renderStay() {
+    $('stay-name').textContent = plan.stay.name;
+    $('stay-description').textContent = plan.stay.description;
+    $('stay-links').innerHTML = link('Location',plan.stay.query ? mapUrl(plan.stay.query) : '') + link('Booking details',plan.stay.url);
+  }
+  function renderBudget() {
+    $('budget-list').innerHTML = plan.budget.map(item => `<div class="budget-row"><label><input type="checkbox" data-check="budget" data-id="${escape(item.id)}" ${item.included ? 'checked' : ''}><span>${escape(item.name)}</span></label><div class="amount-input"><span aria-hidden="true">€</span><input type="number" min="0" max="1000000" step="0.01" inputmode="decimal" data-amount="${escape(item.id)}" value="${item.amount}" aria-label="Amount in euros for ${escape(item.name)}"></div>${actions('budget',item)}</div>`).join('') || '<p class="empty">No expenses yet. Add one to start your budget.</p>';
+  }
+  function updateStats() {
+    const activities = plan.itinerary.filter(item => item.done).length, packed = plan.packing.filter(item => item.done).length;
+    $('trip-count').textContent = `${activities} of ${plan.itinerary.length} enjoyed`;
+    $('pack-count').textContent = `${packed} of ${plan.packing.length} checked`;
+    $('trip-progress').value = plan.itinerary.length ? activities / plan.itinerary.length * 100 : 0;
+    $('pack-progress').value = plan.packing.length ? packed / plan.packing.length * 100 : 0;
+    const included = plan.budget.filter(item => item.included), total = included.reduce((sum,item) => sum + item.amount,0);
+    const formattedTotal = euro(total);
+    $('budget-total').textContent = $('budget-stat').textContent = formattedTotal;
+    $('budget-total').style.setProperty('--amount-length',String(formattedTotal.length));
+    $('expense-chart').innerHTML = included.map((item,index) => `<i style="background:${colors[index % colors.length]};width:${total ? item.amount / total * 100 : 0}%"></i>`).join('');
+    $('expense-key').innerHTML = included.map((item,index) => `<span><i style="background:${colors[index % colors.length]}"></i>${escape(item.name)} · ${euro(item.amount)}</span>`).join('');
+  }
+  function initializeMap() {
+    try {
+      if (!window.L) throw new Error('Leaflet unavailable');
+      $('map').innerHTML = '';
+      map = L.map('map',{scrollWheelZoom:false}).setView([60.447,22.26],13);
+      // OSM requires a genuine Referer. Send the origin only, keeping this
+      // unlisted page's path out of cross-origin map requests.
+      const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+        maxZoom:19,referrerPolicy:'strict-origin',
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      tiles.on('tileerror',() => { $('map-error').hidden = false; });
+      markerLayer = L.layerGroup().addTo(map);
+      updateMapGestures();
+    } catch {
+      map = null;
+      $('map').innerHTML = '<p class="empty">The interactive map isn’t available. Use a place’s Directions link to open Google Maps.</p>';
+    }
+  }
+  function updateMapGestures() {
+    if (!map || !touchScreen) return;
+    for (const handler of ['dragging','touchZoom','doubleClickZoom','boxZoom','tapHold']) {
+      if (map[handler]) map[handler][mapGestures ? 'enable' : 'disable']();
+    }
+    $('map').classList.toggle('touch-scroll',!mapGestures);
+    $('map-interaction').hidden = false;
+    $('map-interaction').setAttribute('aria-pressed',String(mapGestures));
+    $('map-interaction').textContent = mapGestures ? 'Done moving map' : 'Move + zoom map';
+    $('map-gesture-hint').hidden = false;
+    $('map-gesture-hint').textContent = mapGestures ? 'Map gestures are on. Tap “Done moving map” to scroll freely again.' : 'Scroll past the map freely. Tap “Move + zoom map” to pan or pinch.';
+  }
+  function syncVisualViewport() {
+    const viewport = window.visualViewport;
+    document.documentElement.style.setProperty('--visible-height',`${viewport ? viewport.height : window.innerHeight}px`);
+    document.documentElement.style.setProperty('--visible-top',`${viewport ? viewport.offsetTop : 0}px`);
+  }
+  function lockPage() {
+    if (lockedScroll !== null) return;
+    lockedScroll = window.scrollY;
+    document.body.style.setProperty('--locked-scroll-top',`-${lockedScroll}px`);
+    document.body.classList.add('modal-open');
+    syncVisualViewport();
+  }
+  function unlockPage() {
+    if (document.querySelector('dialog[open]') || lockedScroll === null) return;
+    const top = lockedScroll;
+    lockedScroll = null;
+    document.body.classList.remove('modal-open');
+    document.body.style.removeProperty('--locked-scroll-top');
+    window.scrollTo({top,left:0,behavior:'instant'});
+  }
+  function renderPlaces(refit = true) {
+    const visible = plan.places.filter(place => mapFilter === 'all' || place.group === mapFilter);
+    document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.filter === mapFilter)));
+    $('map-list').innerHTML = visible.map(place => `<div class="map-row"><div class="map-row-main"><span class="pin-label ${place.group}">${escape(place.label)}</span><button class="text-button" data-action="locate" data-id="${escape(place.id)}">${escape(place.name)}</button></div><div class="row-bottom"><div class="inline-links">${link('Directions',directions(place.query || place.name + ', Turku'))}</div>${actions('places',place)}</div></div>`).join('') || '<p class="empty">No places in this view. Add a favourite spot.</p>';
+    if (!map) return;
+    markerLayer.clearLayers();
+    const located = visible.filter(place => place.lat !== null && place.lng !== null);
+    for (const place of located) {
+      const marker = L.marker([place.lat,place.lng],{title:place.name,icon:L.divIcon({html:`<span class="mapmarker ${place.group}">${escape(place.label)}</span>`,iconSize:touchScreen ? [44,44] : [31,31],iconAnchor:touchScreen ? [22,22] : [15,15]})});
+      marker.placeId = place.id;
+      marker.bindPopup(`<b>${escape(place.name)}</b><br>${link('Directions',directions(place.query || `${place.lat},${place.lng}`))}`);
+      markerLayer.addLayer(marker);
+    }
+    if (refit && located.length) map.fitBounds(located.map(place => [place.lat,place.lng]),{padding:[35,35],maxZoom:15,animate:false});
+  }
+  function locate(id) {
+    const place = plan.places.find(item => item.id === id);
+    if (!place) return;
+    if (!map || place.lat === null || place.lng === null) {
+      window.open(mapUrl(place.query || place.name + ', Turku'),'_blank','noopener');
+      return;
+    }
+    if (mapFilter !== 'all' && place.group !== mapFilter) { mapFilter = 'all'; renderPlaces(false); }
+    $('map-section').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    map.setView([place.lat,place.lng],16,{animate:false});
+    markerLayer.eachLayer(marker => { if (marker.placeId === id) marker.openPopup(); });
+  }
+  function renderAll(refitMap = true) {
+    const titleParts = plan.trip.title.split(',');
+    $('hero-title').innerHTML = titleParts.length === 2 ? `${escape(titleParts[0])},<br> <em>${escape(titleParts[1].trim())}</em><span class="title-spark" aria-hidden="true">✳</span>` : escape(plan.trip.title);
+    $('trip-subtitle').textContent = plan.trip.subtitle;
+    $('trip-description').textContent = plan.trip.description;
+    $('departure').textContent = 'From ' + plan.trip.departure;
+    $('travelers').textContent = plan.trip.travelers;
+    $('notes-input').value = plan.notes;
+    renderItinerary(); renderPacking(); renderFood(); renderStay(); renderBudget(); renderPlaces(refitMap); updateStats();
+  }
+  function restoreFocus(type,id,action = 'edit') {
+    const target = document.querySelector(`[data-action="${action}"][data-type="${type}"][data-id="${CSS.escape(id || '')}"]`) || document.querySelector(`[data-action="add"][data-type="${type}"]`);
+    if (target) target.focus({preventScroll:true});
+  }
+  function inputField(name,label,value = '',options = {}) {
+    const {type = 'text',full = false,required = false,max = 200,note = '',min,step} = options;
+    const attrs = `name="${name}" id="field-${name}" ${required ? 'required' : ''} ${note ? `aria-describedby="hint-${name}"` : ''}`;
+    let control;
+    if (type === 'textarea') control = `<textarea ${attrs} maxlength="${max}">${escape(value)}</textarea>`;
+    else if (type === 'checkbox') control = `<input ${attrs} type="checkbox" ${value ? 'checked' : ''}>`;
+    else control = `<input ${attrs} type="${type}" value="${escape(value)}" ${type !== 'number' && type !== 'time' ? `maxlength="${max}"` : ''} ${min !== undefined ? `min="${min}"` : ''} ${step ? `step="${step}"` : ''} ${type === 'number' && name === 'amount' ? 'max="1000000"' : ''}>`;
+    if (type === 'checkbox') return `<label class="field ${full ? 'full' : ''} checkbox-field" for="field-${name}">${control}<span>${label}</span></label>`;
+    return `<div class="field ${full ? 'full' : ''}"><label for="field-${name}">${label}</label>${control}${note ? `<small id="hint-${name}">${note}</small>` : ''}</div>`;
+  }
+  function selectField(name,label,value,options) {
+    return `<label class="field" for="field-${name}"><span>${label}</span><select name="${name}" id="field-${name}">${options.map(([key,title]) => `<option value="${escape(key)}" ${key === value ? 'selected' : ''}>${escape(title)}</option>`).join('')}</select></label>`;
+  }
+  function openEditor(type,id,group,trigger) {
+    if (!Object.hasOwn(labels,type)) return;
+    const item = type === 'stay' ? plan.stay : id ? plan[type].find(item => item.id === id) : {};
+    if (!item) return;
+    editing = {type,id}; returnFocus = trigger || document.activeElement;
+    const adding = !id && type !== 'stay';
+    $('editor-title').textContent = `${adding ? 'Add' : 'Edit'} ${labels[type]}`;
+    let fields = '';
+    const f = (name,label,options = {}) => inputField(name,label,item[name] ?? '',options);
+    if (type === 'itinerary') fields = selectField('day','Day',item.day || day,[['sat','Saturday · 5 December'],['sun','Sunday · 6 December']]) + inputField('time','Time',item.time || '12:00',{type:'time',required:true}) + f('title','Activity',{required:true,full:true}) + f('description','The little details',{type:'textarea',full:true,max:3000}) + f('query','Place / address',{full:true,max:500,note:'Used for Google Maps directions.'}) + selectField('placeId','Link to a map pin',item.placeId || '',[['','No map pin'],...plan.places.map(place => [place.id,place.name])]) + f('tag','Short tag',{max:40,note:'For example: Priority or Optional.'}) + f('url','Website / information link',{type:'url',full:true,max:2000}) + f('done','Already enjoyed',{type:'checkbox',full:true});
+    if (type === 'packing') fields = f('title','What do we need?',{required:true,full:true,max:300}) + selectField('group','List',item.group || group || 'gear',[['prep','Before we go'],['gear','In the bag']]) + f('done','Already checked',{type:'checkbox'});
+    if (type === 'restaurants') fields = f('name','Restaurant / food idea',{required:true,full:true}) + f('description','Notes + what to check',{type:'textarea',full:true,max:3000}) + f('query','Place / address',{full:true,max:500}) + f('url','Website / menu link',{type:'url',full:true,max:2000}) + f('confirmed','I’ve confirmed halal ingredients + opening hours',{type:'checkbox',full:true});
+    if (type === 'budget') fields = f('name','Expense name',{required:true,full:true}) + inputField('amount','Amount in euros',item.amount ?? 0,{type:'number',required:true,min:0,step:'0.01'}) + inputField('included','Include in total',item.included ?? true,{type:'checkbox'});
+    if (type === 'places') fields = f('name','Place name',{required:true,full:true}) + inputField('label','Short pin label',item.label || String(plan.places.length + 1),{required:true,max:6}) + selectField('group','Show with',item.group || 'other',[['sat','Saturday'],['sun','Sunday'],['other','Food + stay']]) + f('query','Place / address',{full:true,max:500,note:'Directions work even without coordinates.'}) + inputField('lat','Latitude',item.lat ?? '',{type:'number',step:'any',note:'Optional · between −90 and 90.'}) + inputField('lng','Longitude',item.lng ?? '',{type:'number',step:'any',note:'Optional · between −180 and 180.'});
+    if (type === 'stay') fields = f('name','Accommodation name',{required:true,full:true}) + f('description','Booking, access + sleeping details',{type:'textarea',full:true,max:3000}) + f('query','Place / address',{full:true,max:500}) + f('url','Booking link',{type:'url',full:true,max:2000});
+    $('editor-fields').innerHTML = fields;
+    $('editor-error').textContent = '';
+    lockPage();
+    $('editor').showModal();
+    $('editor-fields').scrollTop = 0;
+    const focus = touchScreen ? $('editor').querySelector('[data-action="close-editor"]') : $('editor-fields').querySelector('[name="title"], [name="name"]') || $('editor-fields').querySelector('input, select');
+    focus?.focus({preventScroll:true});
+  }
+  function closeEditor() {
+    const {type,id} = editing || {};
+    $('editor').close();
+    unlockPage();
+    if (returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
+    else if (type) restoreFocus(type,id);
+  }
+  function submitEditor(event) {
+    event.preventDefault();
+    const {type,id} = editing;
+    const values = new FormData(event.currentTarget);
+    const value = name => String(values.get(name) || '').trim();
+    const checked = name => values.has(name);
+    const next = clone(plan);
+    let item = type === 'stay' ? {} : {id:id || 'custom-' + crypto.randomUUID()};
+    if (type === 'itinerary') item = {...item,day:value('day'),time:value('time'),title:value('title'),description:value('description'),query:value('query'),placeId:value('placeId'),tag:value('tag'),url:value('url'),done:checked('done')};
+    if (type === 'packing') item = {...item,title:value('title'),group:value('group'),done:checked('done')};
+    if (type === 'restaurants') item = {...item,name:value('name'),description:value('description'),query:value('query'),url:value('url'),confirmed:checked('confirmed')};
+    if (type === 'budget') item = {...item,name:value('name'),amount:Number(value('amount')),included:checked('included')};
+    if (type === 'places') item = {...item,name:value('name'),label:value('label'),group:value('group'),query:value('query'),lat:value('lat') === '' ? null : Number(value('lat')),lng:value('lng') === '' ? null : Number(value('lng'))};
+    if (type === 'stay') next.stay = {name:value('name'),description:value('description'),query:value('query'),url:value('url')};
+    else if (id) next[type][next[type].findIndex(item => item.id === id)] = item;
+    else if (type === 'itinerary') {
+      let lastOfDay = -1;
+      next.itinerary.forEach((stop,index) => { if (stop.day === item.day) lastOfDay = index; });
+      next.itinerary.splice(lastOfDay < 0 ? next.itinerary.length : lastOfDay + 1,0,item);
+    } else next[type].push(item);
+    try { plan = validatePlan(next); }
+    catch (error) { $('editor-error').textContent = error.message; return; }
+    if (type === 'itinerary') day = item.day;
+    if (type === 'places') mapFilter = 'all';
+    save(); renderAll(); closeEditor(); restoreFocus(type,item.id);
+    notify(id || type === 'stay' ? 'Little details updated.' : 'Added to your weekend.');
+  }
+  function removeItem(type,id) {
+    if (!Array.isArray(plan[type])) return;
+    const item = plan[type].find(item => item.id === id);
+    if (!item) return;
+    const previous = clone(plan);
+    plan[type] = plan[type].filter(item => item.id !== id);
+    if (type === 'places') for (const activity of plan.itinerary) if (activity.placeId === id) activity.placeId = '';
+    undoChanges = diffPlans(plan,previous);
+    save(true); renderAll(); restoreFocus(type);
+    notify(`Removed “${item.title || item.name}”.`,true);
+  }
+  function moveItem(id,direction) {
+    const index = plan.itinerary.findIndex(item => item.id === id), item = plan.itinerary[index];
+    if (!item) return;
+    const indexes = plan.itinerary.map((stop,i) => stop.day === item.day ? i : -1).filter(i => i >= 0);
+    const other = indexes[indexes.indexOf(index) + direction];
+    if (other === undefined) { notify(direction < 0 ? 'Already first for this day.' : 'Already last for this day.'); return; }
+    [plan.itinerary[index],plan.itinerary[other]] = [plan.itinerary[other],plan.itinerary[index]];
+    save(); renderItinerary(); restoreFocus('itinerary',id,direction < 0 ? 'move-up' : 'move-down');
+  }
+  async function askReplace(description) {
+    $('confirm-description').textContent = description;
+    $('confirm-dialog').returnValue = '';
+    const answer = new Promise(resolve => $('confirm-dialog').addEventListener('close',() => resolve($('confirm-dialog').returnValue === 'confirm'),{once:true}));
+    lockPage();
+    $('confirm-dialog').showModal();
+    return answer;
+  }
+  function migrateLegacy(legacy) {
+    const migrated = clone(defaults);
+    if (!legacy || typeof legacy !== 'object') return migrated;
+    for (const stop of migrated.itinerary) stop.done = legacy.done?.[stop.id] === true;
+    for (const item of migrated.packing) item.done = legacy.pack?.[item.id] === true;
+    migrated.restaurants.forEach((item,index) => { item.confirmed = legacy.halal?.[index] === true; });
+    for (const item of migrated.budget) {
+      const old = legacy.budget?.[item.id];
+      if (['castle','museum'].includes(item.id) && typeof old === 'boolean') item.included = old;
+      else if (typeof old === 'number' && Number.isFinite(old) && old >= 0 && old <= 1000000) item.amount = old;
+    }
+    if (typeof legacy.notes === 'string') migrated.notes = legacy.notes.slice(0,30000);
+    return validatePlan(migrated);
+  }
+  async function start() {
+    try {
+      const [response,settingsResponse] = await Promise.all([fetch(ASSETS + 'plan.json'),fetch(ASSETS + 'settings.json')]);
+      if (!response.ok || !settingsResponse.ok) throw new Error('The plan could not be loaded. Please reload the page.');
+      defaults = validatePlan(await response.json());
+      const settings = await settingsResponse.json();
+      if (settings.apiUrl) {
+        const endpoint = new URL(settings.apiUrl);
+        if (endpoint.protocol !== 'https:' && endpoint.hostname !== '127.0.0.1' && endpoint.hostname !== 'localhost') throw new Error('The shared save service needs a secure URL.');
+        apiUrl = endpoint.href;
+      }
+      await loadSharedPlan();
+      syncVisualViewport();
+      window.visualViewport?.addEventListener('resize',syncVisualViewport);
+      window.visualViewport?.addEventListener('scroll',syncVisualViewport);
+      window.addEventListener('resize',syncVisualViewport);
+      for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close',unlockPage);
+      initializeMap(); renderAll();
+      setInterval(refreshSharedPlan,15000);
+      window.addEventListener('online',() => dirty ? flushSave() : refreshSharedPlan());
+      document.addEventListener('visibilitychange',() => {
+        if (document.hidden && dirty) flushSave({keepalive:true});
+        else if (!document.hidden) refreshSharedPlan();
+      });
+      window.addEventListener('pagehide',() => { if (dirty) flushSave({keepalive:true}); });
+      document.addEventListener('focusout',() => setTimeout(() => { if (redrawPending) redrawSharedPlan(); },0));
+      for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close',() => { if (redrawPending) redrawSharedPlan(); });
+      $('notes-input').maxLength = 30000;
+      $('notes-input').addEventListener('input',event => { plan.notes = event.target.value; save(); });
+      $('editor-form').addEventListener('submit',submitEditor);
+      $('editor').addEventListener('cancel',event => { event.preventDefault(); closeEditor(); });
+      $('undo-button').addEventListener('click',() => {
+        if (!undoChanges) return;
+        plan = rebaseChanges(plan,undoChanges); undoChanges = null; save(); renderAll(); notify('That change has been undone.');
+      });
+      document.addEventListener('click',async event => {
+        const button = event.target.closest('button[data-action],button[data-day],button[data-filter]');
+        if (!button) return;
+        const {action,type,id,group} = button.dataset;
+        if (button.dataset.day) { day = button.dataset.day; renderItinerary(); return; }
+        if (button.dataset.filter) { mapFilter = button.dataset.filter; renderPlaces(); return; }
+        if (action === 'add' || action === 'edit') openEditor(type,action === 'edit' ? id : undefined,group,button);
+        if (action === 'remove') removeItem(type,id);
+        if (action === 'move-up' || action === 'move-down') moveItem(id,action === 'move-up' ? -1 : 1);
+        if (action === 'close-editor') closeEditor();
+        if (action === 'hide-done') { hideDone = !hideDone; renderItinerary(); }
+        if (action === 'locate') locate(id);
+        if (action === 'toggle-map') { mapGestures = !mapGestures; updateMapGestures(); }
+        if (action === 'dismiss-toast') $('toast').hidden = true;
+        if (action === 'reset' && await askReplace('Restore the original weekend plan? This clears your edits, checkmarks, food confirmations, amounts and notes for everyone using this plan.')) {
+          const previous = clone(plan); plan = clone(defaults); undoChanges = diffPlans(plan,previous); save(true); renderAll(); notify('The original little weekend is back.',true);
+        }
+        if (action === 'print') window.print();
+        if (action === 'copy-host') {
+          const message = 'Hello! We are planning to stay on 5–6 December with our toddler. Would early check-in around 14:15 be possible? Could you please confirm a travel cot, parking, the exact address and checkout time? Thank you!';
+          try { await navigator.clipboard.writeText(message); $('host-status').textContent = 'Copied. Ready to paste into your booking conversation.'; }
+          catch { $('host-status').textContent = message; }
+        }
+      });
+      document.addEventListener('change',event => {
+        const {check,id} = event.target.dataset;
+        if (!check || !Array.isArray(plan[check])) return;
+        const item = plan[check].find(item => item.id === id);
+        if (!item) return;
+        const property = check === 'budget' ? 'included' : check === 'restaurants' ? 'confirmed' : 'done';
+        item[property] = event.target.checked;
+        save(); updateStats();
+        if (check === 'itinerary' && hideDone) { renderItinerary(); $('hide-done').focus({preventScroll:true}); }
+        else event.target.closest('.stop,.check-row,.food-row')?.classList.toggle(check === 'restaurants' ? 'confirmed' : 'done',item[property]);
+        if (check === 'itinerary') {
+          const daily = plan.itinerary.filter(item => item.day === day);
+          $('day-count').textContent = `${daily.filter(item => item.done).length}/${daily.length} enjoyed`;
+        }
+      });
+      document.addEventListener('input',event => {
+        const id = event.target.dataset.amount;
+        if (!id || !event.target.validity.valid || event.target.value === '') return;
+        const item = plan.budget.find(item => item.id === id);
+        if (item) { item.amount = Number(event.target.value); save(); updateStats(); }
+      });
+      document.addEventListener('blur',event => {
+        const id = event.target.dataset.amount;
+        if (id && (!event.target.validity.valid || event.target.value === '')) {
+          event.target.value = plan.budget.find(item => item.id === id).amount;
+          notify('Use an amount from €0 to €1,000,000, with up to two decimals.');
+        }
+      },true);
+      const sections = [...document.querySelectorAll('main section[id]')];
+      // One observer handles all sections, preserving the active section on scroll.
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          const entry = entries.find(entry => entry.isIntersecting);
+          if (entry) document.querySelectorAll('.nav-inner a').forEach(anchor => anchor.classList.toggle('active',anchor.hash === '#' + entry.target.id));
+        },{rootMargin:'-10% 0px -65% 0px'});
+        sections.forEach(section => observer.observe(section));
+      }
+      window.addEventListener('beforeprint',() => renderItinerary(true));
+      window.addEventListener('afterprint',() => renderItinerary());
+    } catch (error) {
+      $('load-error').textContent = error.message + ' Your saved plan has not been changed.';
+      $('load-error').hidden = false;
+      $('save-status').textContent = 'Plan unavailable';
+      document.querySelectorAll('[data-action]').forEach(button => { button.disabled = true; });
+    }
+  }
+  document.querySelectorAll('img').forEach(image => image.addEventListener('error',() => { image.classList.add('photo-unavailable'); }));
+  start();
+})();

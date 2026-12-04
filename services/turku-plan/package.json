@@ -1,0 +1,9 @@
+{
+  "name": "turku-plan-save-service",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "scripts": {"test": "node --test test/*.test.mjs"},
+  "dependencies": {"@vercel/blob": "2.9.0"}
+}

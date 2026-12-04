@@ -1,0 +1,50 @@
+[
+  {
+    "id": "river",
+    "file": "turku-winter-river.jpg",
+    "width": 1920,
+    "height": 1280,
+    "author": "Markus Rantala",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Makele-90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kirjastosilta,_Aurajoki_ja_Turun_tuomiokirkko,_kuvattuna_It%C3%A4iselt%C3%A4_Rantakadulta,_Turku,_8.12.2013.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Kirjastosilta%2C_Aurajoki_ja_Turun_tuomiokirkko%2C_kuvattuna_It%C3%A4iselt%C3%A4_Rantakadulta%2C_Turku%2C_8.12.2013.jpg/1920px-Kirjastosilta%2C_Aurajoki_ja_Turun_tuomiokirkko%2C_kuvattuna_It%C3%A4iselt%C3%A4_Rantakadulta%2C_Turku%2C_8.12.2013.jpg",
+    "alt": "Turku Cathedral and the illuminated Library Bridge above the frozen Aura River at night",
+    "date": "2013-12-08",
+    "credit": "Markus Rantala / Commons / CC BY-SA 3.0",
+    "note": "Place credit near photo, per photographer request. Historical winter photo, not a photograph of the 2026 event."
+  },
+  {
+    "id": "castle",
+    "file": "turku-castle.jpg",
+    "width": 960,
+    "height": 660,
+    "author": "Markus Koljonen (Dilaudid)",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Dilaudid",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Turku_Castle.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Turku_Castle.jpg/960px-Turku_Castle.jpg",
+    "alt": "Turku Castle's medieval stone towers beneath a blue sky",
+    "date": "2008-07-26",
+    "credit": "Markus Koljonen / Commons / CC BY-SA 3.0",
+    "note": "Summer photograph; do not imply this is the current winter scenery."
+  },
+  {
+    "id": "fori",
+    "file": "turku-fori.jpg",
+    "width": 960,
+    "height": 720,
+    "author": "Kotivalo",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Kotivalo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:F%C3%B6ri-in-afternoon-winter-sunset-Turku-finland.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/F%C3%B6ri-in-afternoon-winter-sunset-Turku-finland.jpg/960px-F%C3%B6ri-in-afternoon-winter-sunset-Turku-finland.jpg",
+    "alt": "The orange Föri ferry crossing the Aura River in low winter sunshine",
+    "date": "2015-12-05",
+    "credit": "Kotivalo / Commons / CC BY-SA 4.0",
+    "note": "Historic December photograph, not live conditions."
+  }
+]

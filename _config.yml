@@ -191,6 +191,7 @@ kramdown:
 # Includes & excludes
 include: ['_pages']
 exclude:
+  - services
   - bin
   - Gemfile
   - Gemfile.lock

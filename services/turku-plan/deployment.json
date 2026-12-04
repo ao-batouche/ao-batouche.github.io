@@ -1,0 +1,9 @@
+{
+  "projectId": "prj_xGFHOTzRnZkNfmbFqe58CAQMoS5n",
+  "projectName": "ao-batouche-turku-plan",
+  "teamId": "team_j9MNuEHzcU7jqtYbbE2OLHaK",
+  "storeId": "store_6F7AkHqmXoQZ6MvZ",
+  "apiUrl": "https://ao-batouche-turku-plan.vercel.app/api/plan",
+  "region": "arn1",
+  "storage": "private JSON file turku/plan.json"
+}

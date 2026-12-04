@@ -20,6 +20,10 @@ Schema version 2 contains `trip`, `stay`, `itinerary`, `packing`, `restaurants`,
 
 `plan-data.js` contains validation and field-level diff/merge logic; `services/turku-plan/lib/plan-data.cjs` must remain byte-identical. The previous device-only v1/v2 progress is brought along only while the shared file still matches the original defaults, so an old browser cannot overwrite newer shared edits.
 
+## Production assets
+
+Keep `assets/turku-weekend/*` in the Jekyll minifier exclusion list. The minifier rewrites CSS custom-property names inside calculations (for example `--visible-top`), which moves Safari dialogs outside the viewport. Production builds must preserve these assets byte-for-byte; the rest of the site keeps its existing minification.
+
 ## iPhone behavior
 
 Touch controls have 44px targets, and editable controls use at least 16px text. Safe-area insets protect the notch and home indicator. Dialogs lock background scrolling and use the visual viewport to keep action buttons above the keyboard while fields scroll. On touch devices map gestures start off; “Move + zoom map” enables them temporarily. Directions and zoom buttons remain available. Landscape layouts and large editable content are supported.

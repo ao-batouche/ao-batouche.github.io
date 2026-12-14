@@ -5,8 +5,8 @@ description: An open-source foundation model for prostate cancer digital patholo
 img: assets/img/projects/histoencoder/announcement.jpg
 image_alt: HistoEncoder publication poster from Oussama Batouche’s LinkedIn post, illustrating label-free tissue representation learning and key study findings.
 image_fit: contain
-importance: 0
-category: Research
+importance: 1
+category: Scientific Machine Learning
 github: https://github.com/jopo666/HistoEncoder
 links:
   - label: Paper

@@ -3,8 +3,8 @@ layout: page
 title: LE PROSPECT
 description: A client management web application for FecomIT.
 img: assets/img/projects/p7/min_le_prospect.png
-importance: 17
-category: Software
+importance: 6
+category: Software Engineering
 giscus_comments: true
 ---
 

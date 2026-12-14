@@ -2,8 +2,8 @@
 layout: page
 title: Lemonade
 description: My contributions to local AI serving span LLM-based model routing, context-window handling, and a simpler way to add models from the Router Builder.
-importance: 2
-category: Software
+importance: 3
+category: AI Systems & GPU Computing
 recent: true
 recent_order: 2
 role: Contributor

@@ -4,8 +4,8 @@ title: Geoflotte Mobile
 description: An iPhone and iPad app for real-time fleet tracking, trip history, and vehicle alerts.
 img: assets/img/projects/geoflotte-mobile/icon.jpg
 image_alt: Geoflotte mobile app logo
-importance: 13
-category: Software
+importance: 3
+category: Software Engineering
 ---
 
 **Geoflotte i2b** is a mobile fleet management application published by [i2b SPA](https://i2b-dz.com/). It gives businesses access to information about their vehicles, machinery, and mobile equipment from an iPhone or iPad.

@@ -2,8 +2,8 @@
 layout: page
 title: Semantic Router
 description: I worked on the core router for F-Secure and AMD Silo AI’s agentic AI demo, directing requests across local, private, and cloud models.
-importance: 3
-category: Software
+importance: 2
+category: AI Systems & GPU Computing
 recent: true
 recent_order: 3
 role: Core router development

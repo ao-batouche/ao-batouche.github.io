@@ -66,6 +66,10 @@ input:focus-visible, [tabindex]:focus-visible {
 .publications [hidden] { display: none !important; }
 .publications pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .publications .abbr abbr { color: #fff; }
+html[data-theme='dark'] .publications .abbr .badge--phd {
+  // MDB sets white badge text with !important.
+  color: var(--global-bg-color) !important;
+}
 .publications .scholar-citations {
   position: relative;
   display: inline-flex;
@@ -154,6 +158,9 @@ input:focus-visible, [tabindex]:focus-visible {
   .navbar.navbar-light .navbar-nav .nav-item .nav-link { padding-inline: 0.65rem; }
 }
 @media (max-width: 991.98px) {
+  #navbar:has(#navbarNav.show, #navbarNav.collapsing) {
+    background-color: var(--global-bg-color);
+  }
   #navbarNav { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; text-align: left !important; }
   #navbarNav .nav-link { min-height: 44px; display: flex; align-items: center; }
   #navbarNav .toggle-container { padding-block: 0.25rem; }

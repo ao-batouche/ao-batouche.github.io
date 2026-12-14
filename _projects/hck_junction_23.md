@@ -13,7 +13,8 @@ That year, my team and I decided to participate in the sustainability-related ch
 
 The demo website is available <a href='https://ptstest.com/stainlesshill/index.html'>here</a>. Further details and materials can be found <a href='https://eu.junctionplatform.com/dashboard/event/junction-2023'>here</a>.
 
-### Stainless Hill: Concept for Our Solution
+## Stainless Hill: Concept for Our Solution
+{: .project-heading-compact }
 
 We proposed the new "Stainless Hill" platform, which enables, scores, and validates reliable data resources for sustainability in the steel industry for <a href='https://www.outokumpu.com/en'>Outokumpu</a>.
 

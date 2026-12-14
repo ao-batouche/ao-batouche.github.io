@@ -22,7 +22,7 @@ The challenge is still well described at the <a href='https://www.varian.com/nod
     </div>
 </div>
 
-<h3>Background</h3>
+<h2 class="project-heading-compact">Background</h2>
 <p>
 The challenge focused on helping doctors work more efficiently. Every day, doctors make countless decisions about the type of treatment each patient should receive. The aim of this challenge was to help them make those decisions more easily, quickly, and reliably.
 
@@ -30,7 +30,7 @@ Every radiotherapy treatment is planned individually for each patient. Often, a 
 
 </p>
 
-<h3>Challenge</h3>
+<h2 class="project-heading-compact">Challenge</h2>
 <p>
 Varian's task for the Junction 2019 hackathon was to improve cooperation between doctors and physicists. It is often difficult for a doctor to access the workstation needed to approve a plan while also managing the many other considerations involved in treatment. The workstation may be located in another part of the hospital, or even in a different town from the doctor.
 
@@ -38,7 +38,7 @@ The aim was to use technology to improve the treatment chain so that doctors cou
 
 </p>
 
-<h3>Our Solution</h3>
+<h2 class="project-heading-compact">Our Solution</h2>
 <p>We reduced the time required for the plan review process by introducing asynchronous collaboration between the oncologist and the planner(s). Our proposed solution aimed to make each interaction as efficient as possible by integrating 3D collaboration tools with Varian APIs.</p>
 <p>In radiation therapy, the plan review process can take a long time before a specific plan is approved. One of the most time-consuming parts of this process is the need for face-to-face interactions between the oncologist (O) and the planners (P). To tackle this problem, we proposed a complete asynchronous collaboration platform designed to minimize the number of interactions between O and P. This could significantly reduce the time needed for plan review by:
 <ol>

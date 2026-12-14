@@ -7,6 +7,6 @@ image_alt: Screenshot of the i2b SPA website showing its navigation and company 
 redirect: https://i2b-dz.com/
 sitemap: false
 robots: noindex,follow
-importance: 15
-category: Software
+importance: 5
+category: Software Engineering
 ---

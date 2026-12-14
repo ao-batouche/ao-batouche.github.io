@@ -4,8 +4,8 @@ title: Joint Models
 description: Assessing the relationship between time to treatment and BCR in PCa patients.
 img: assets/img/projects/rsrch_phd_jointmodel/cover-editorial.png
 image_alt: Conceptual illustration of two event timelines linked through a shared latent component.
-importance: 1
-category: Research
+importance: 3
+category: Scientific Machine Learning
 tags:
   - Statistics
   - INLAjoint

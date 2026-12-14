@@ -2,9 +2,10 @@
 layout: about
 title: About
 permalink: /
-description: About Oussama Batouche, MTS at QuTwo working on AI for the Quantum era.
-keywords: Oussama Batouche, MTS, QuTwo, Quantum, data scientist, HUCC, University of Helsinki, AI, digital pathology, prostate cancer, Google Scholar, LinkedIn, ORCID, LLM, RAG, machine learning, data science
-subtitle: Applied Scientist
+description: Oussama Batouche, PhD, Member of Technical Staff at QuTwo. Working on AI inference, GPU computing, LLM routing and scientific machine learning.
+keywords: Oussama Batouche, QuTwo, AI inference, GPU computing, LLM routing, foundation models, scientific machine learning, computational pathology, Bayesian modelling, University of Helsinki
+name_suffix: PhD
+subtitle: Member of Technical Staff at QuTwo
 
 profile:
   align: right
@@ -19,14 +20,10 @@ selected_papers: false # includes a list of papers marked as "selected={true}"
 social: true # includes social icons at the bottom of the page
 ---
 
-Oussama is a Member of Technical Staff at <a href='https://www.QuTwo.com/'>QuTwo</a> working on the next-generation AI for the Quantum era.
+I'm a computer scientist with a foot in both industry and academia. I'm currently a Member of Technical Staff at [QuTwo](https://qutwo.com/), where I work on making large language models run more efficiently on GPUs and figuring out which model should handle which request.
 
-Previously, Oussama worked as a data scientist at <a href="https://www.hucc.fi/">HUCC</a> and as a Senior Software Engineer at <a href="https://www.i2b-dz.com/">i2b</a>. He completed his PhD at the <a href="https://www.helsinki.fi/en">University of Helsinki</a>, where his research focused on artificial intelligence for medical informatics.
+I received my PhD from the [University of Helsinki](https://www.helsinki.fi/en), where I spent years studying prostate cancer through the lens of machine learning, digital pathology and Bayesian statistics. Along the way, my research took me to [KAUST](https://www.kaust.edu.sa/), [Emory University](https://www.emory.edu/) and [Georgia Tech](https://www.gatech.edu/), and led to collaborations with [Memorial Sloan Kettering Cancer Center](https://www.mskcc.org/) and the [University of Oxford](https://www.ox.ac.uk/).
 
-<div class="research-tags" aria-label="Research interests">
-  <span>Artificial intelligence</span>
-  <span>Machine learning</span>
-  <span>Statistics</span>
-  <span>Medical Informatics</span>
-  <span>Software Engineering</span>
-</div>
+Before and alongside my academic career, I spent a decade building software, from real-time computer vision systems to commercial applications and open-source projects.
+
+These days, I'm particularly interested in efficient AI inference, GPU computing and scientific machine learning. I still have a soft spot for computational medicine, especially problems that involve more data than comfortably fits in memory.

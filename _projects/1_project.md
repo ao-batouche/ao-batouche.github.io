@@ -3,8 +3,8 @@ layout: page
 title: My Teeth
 description: Desktop software for dental clinic management.
 img: assets/img/projects/p1/my_teeth.jpg
-importance: 20
-category: Software
+importance: 9
+category: Software Engineering
 giscus_comments: true
 ---
 

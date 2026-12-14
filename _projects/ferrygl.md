@@ -2,8 +2,8 @@
 layout: page
 title: ferryGL
 description: I built a Python CLI that brings GitHub issues and pull requests into Linear, keeps their status in sync, and works without repository admin access.
-importance: 1
-category: Software
+importance: 0
+category: Software Engineering
 recent: true
 recent_order: 1
 role: Creator

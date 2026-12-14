@@ -3,8 +3,8 @@ layout: page
 title: Grade Inflation
 description: This work examines the grade inflation hypothesis in prostate cancer diagnosis.
 img: assets/img/projects/rsrch_phd_grade_inf/main.png
-importance: 2
-category: Research
+importance: 4
+category: Scientific Machine Learning
 tags:
   - Statistics
   - Survival analysis

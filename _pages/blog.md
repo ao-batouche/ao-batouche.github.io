@@ -4,7 +4,7 @@ title: Blog
 permalink: /blog/
 description: Short notes on AI, statistics, research practice, and engineering.
 nav: true
-nav_order: 4
+nav_order: 7
 ---
 
 <div class="blog-index">

@@ -5,9 +5,18 @@ permalink: /projects/
 description: Explore Oussama Batouche's recent work, including ferryGL, Lemonade contributions, and Semantic Router, alongside research, software, and hackathon projects.
 intro: Recent work in AI systems and open source, alongside research, software, and hackathon projects.
 nav: true
-nav_order: 3
+nav_order: 2
 masonry: false
-display_categories: [Recent, Research, Software, Hackathons]
+display_categories:
+  - Recent
+  - AI Systems & GPU Computing
+  - Scientific Machine Learning
+  - Software Engineering
+  - Hackathons
+# Keep existing bookmarks working after renaming categories.
+category_anchors:
+  Scientific Machine Learning: research
+  Software Engineering: software
 horizontal: false
 ---
 
@@ -17,13 +26,10 @@ horizontal: false
 
   <nav class="project-navigation" aria-label="Project groups">
     {% for category in page.display_categories %}
-      {% if category == "Recent" %}
-        {% assign group_projects = recent_projects %}
-      {% else %}
-        {% assign group_projects = site.projects | where: "category", category %}
-      {% endif %}
+      {% if category == "Recent" %}{% continue %}{% endif %}
+      {% assign group_projects = site.projects | where: "category", category %}
       {% if group_projects.size > 0 %}
-      <a class="project-navigation-link{% if category == 'Recent' %} project-navigation-link--recent{% endif %}" href="#{{ category | slugify }}">{{ category }} <span class="project-count">{{ group_projects.size }}</span></a>
+      <a class="project-navigation-link" href="#{{ page.category_anchors[category] | default: category | slugify }}">{{ category | escape }} <span class="project-count">{{ group_projects.size }}</span></a>
       {% endif %}
     {% endfor %}
   </nav>
@@ -37,10 +43,10 @@ horizontal: false
       {% assign is_recent = false %}
     {% endif %}
     {% if sorted_projects.size > 0 %}
-    <section class="project-section{% if is_recent %} project-section--recent{% endif %}" aria-labelledby="{{ category | slugify }}">
+    <section class="project-section{% if is_recent %} project-section--recent{% endif %}" aria-labelledby="{{ page.category_anchors[category] | default: category | slugify }}">
       <header class="project-section-header">
-        <h2 id="{{ category | slugify }}">{{ category }} <span class="project-count">{{ sorted_projects.size }}</span></h2>
-        <p>{% case category %}{% when 'Recent' %}What I’ve been building and contributing to lately.{% when 'Research' %}AI, medical imaging, and questions worth investigating.{% when 'Software' %}Tools and applications built for real-world needs.{% when 'Hackathons' %}Ideas turned into working prototypes, together.{% endcase %}</p>
+        <h2 id="{{ page.category_anchors[category] | default: category | slugify }}">{{ category | escape }} <span class="project-count">{{ sorted_projects.size }}</span></h2>
+        <p>{% case category %}{% when 'Recent' %}What I’ve been building and contributing to lately.{% when 'AI Systems & GPU Computing' %}Model routing, GPU inference and real-time computer vision.{% when 'Scientific Machine Learning' %}AI, medical imaging, and questions worth investigating.{% when 'Software Engineering' %}Tools and applications built for real-world needs.{% when 'Hackathons' %}Ideas turned into working prototypes, together.{% endcase %}</p>
       </header>
       <div class="grid{% if is_recent %} grid--recent{% endif %}">
         {% for project in sorted_projects %}

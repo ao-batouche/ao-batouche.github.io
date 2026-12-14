@@ -7,6 +7,6 @@ image_alt: Screenshot of the El Morchid publisher website showing its Arabic nav
 redirect: https://elmorchidedition.com/index.php
 sitemap: false
 robots: noindex,follow
-importance: 19
-category: Software
+importance: 8
+category: Software Engineering
 ---

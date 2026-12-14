@@ -3,8 +3,8 @@ layout: page
 title: INFOSPHERE
 description: A Finnish-Russian collaboration on a cloud-based face recognition system.
 img: assets/img/projects/rsrch_face_reco/main.png
-importance: 3
-category: Research
+importance: 6
+category: AI Systems & GPU Computing
 tags:
   - Computer Vision
   - Face Recognition

@@ -4,8 +4,8 @@ title: PCC-RAG
 description: A RAG system for a prostate cancer patient assistant, providing grounded responses and more.
 img: assets/img/projects/rsrch_phd_agentic_ai/cover-editorial.png
 image_alt: Conceptual illustration of source documents retrieved into an answer with citations.
-importance: 1
-category: Research
+importance: 5
+category: AI Systems & GPU Computing
 tags:
   - AI
   - Agentic AI

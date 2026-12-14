@@ -7,6 +7,6 @@ image_alt: Screenshot of the Geoflotte website showing its GPS fleet management 
 redirect: https://geoflotte.com/
 sitemap: false
 robots: noindex,follow
-importance: 16
-category: Software
+importance: 2
+category: Software Engineering
 ---

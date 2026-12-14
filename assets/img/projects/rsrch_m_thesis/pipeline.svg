@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340">
+  <title>From live video to object tracking</title>
+  <rect width="960" height="340" fill="#132339"/>
+  <g stroke="#ffb360" stroke-width="5" stroke-linejoin="round" fill="none">
+    <path d="M259 124h83l-12-12m12 12-12 12M618 124h70l-12-12m12 12-12 12"/>
+  </g>
+  <g stroke="#80dace" stroke-width="5" fill="#1b374a">
+    <rect x="68" y="78" width="153" height="98" rx="15"/>
+    <path d="M102 78l13-18h57l13 18"/>
+    <circle cx="145" cy="127" r="32"/><circle cx="145" cy="127" r="16" fill="#80dace"/>
+    <rect x="381" y="54" width="198" height="140" rx="10"/>
+    <rect x="443" y="87" width="74" height="74" rx="5"/>
+    <path d="M393 104h50m-50 20h50m-50 20h50m74-40h50m-50 20h50m-50 20h50M460 66v21m20-21v21m20-21v21m-40 74v21m20-21v21m20-21v21"/>
+    <rect x="722" y="54" width="190" height="140" rx="10"/>
+  </g>
+  <path d="M740 190l54-90m100 90-54-90" stroke="#7998ad" stroke-width="4"/>
+  <path d="M785 151v-20l9-6 7-14h32l7 14 9 6v20z" fill="#80dace"/>
+  <path d="M792 138h11m28 0h11" stroke="#132339" stroke-width="6"/>
+  <rect x="774" y="100" width="86" height="62" fill="none" stroke="#ffb360" stroke-width="4"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif" text-anchor="middle" fill="#f3f6ff" font-size="35" font-weight="600">
+    <text x="145" y="251">Live video</text><text x="480" y="251">Jetson</text><text x="817" y="251">Tracking</text>
+    <g font-size="28" fill="#b9cfdf" font-weight="400">
+      <text x="145" y="296">Onboard camera</text><text x="480" y="296">YOLOv4 detection</text><text x="817" y="296">Across frames</text>
+    </g>
+  </g>
+</svg>

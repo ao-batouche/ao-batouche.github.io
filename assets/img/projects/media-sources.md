@@ -1,6 +1,6 @@
 # Project media sources
 
-Updated 16 October 2026.
+Updated 14 December 2026.
 
 ## Official logos
 
@@ -18,9 +18,14 @@ These are original logo assets downloaded from the projects' own repositories, w
 
 Captured from the live websites using Chrome at a 1440 × 900 CSS-pixel viewport and device scale factor 2. Each saved PNG is 2880 × 1800 pixels. Screenshots retain the websites' actual content and layout.
 
+- `suomalainen-eturauhassyopa/website-hd.png`: [Suomalainen Eturauhassyöpä](https://suomalaineneturauhassyopa.fi/), Finnish homepage captured on 14 December 2026.
 - `p3/website-hd.png`: [i2b SPA](https://i2b-dz.com/), company overview section with site navigation; chosen to avoid the homepage's stalled video player.
 - `p4/website-hd.png`: [Geoflotte](https://geoflotte.com/fr/), French homepage.
 - `p5/website-hd.png`: [El Morchid](https://elmorchidedition.com/index.php), publisher homepage.
+
+## LLM inference cover
+
+`llm-inference-cover.jpg` is an AI-generated illustration of a generic GPU package on a navy circuit board with copper traces. It does not depict a specific accelerator or test setup. The project page retains the original timing diagram.
 
 ## Generated research covers
 
